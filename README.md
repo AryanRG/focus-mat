@@ -1,17 +1,18 @@
 # Focus Mat
 
-A dark cutting mat theme for T3 Code, with a slow lava lamp background and the words "Stay Focused."
+A near black theme for T3 Code, with a slow lava lamp background and the words "Stay Focused."
 
 ![Focus Mat in a chat](docs/preview-chat.png)
 
 ![Focus Mat on a new chat](docs/preview-new-chat.png)
 
-One theme file. No fork and no source changes. It is built on T3 Code's own theme system and uses about 29,000 of its 50,000 characters of style rules.
+One theme file. No fork and no source changes. It is built on T3 Code's own theme system and uses about 28,000 of its 50,000 characters of style rules.
 
 ## What it does
 
-- Near black base with a slowly moving field of orange and indigo patches behind a cutting mat grid
-- One shared see-through fill with grain, a faint sheen and a thin edge on the sidebar, composer, message bubbles and thread details card
+- Near black base with a slowly moving field of orange and indigo patches
+- One shared see-through fill with grain, a faint sheen and a thin edge on the sidebar, composer and thread details card
+- Your own messages without a box: plain text on the right with a thin amber line on its outer edge
 - Warm dim cream text and an amber accent in place of bright white and violet
 - "Stay Focused." in a serif face with 36 calm quotes that change every two minutes
 - Menus, popups, tooltips and dialogs in the same see-through look, and the right panel, settings window and pull requests page brought in line
@@ -34,7 +35,7 @@ One theme file. No fork and no source changes. It is built on T3 Code's own them
 
 The theme is dark only.
 
-`focus-mat.json` needs a T3 Code build from mid November 2026 or later, when the limit on theme css went from 20,000 to 50,000 characters. For older builds there is [`focus-mat-20k.json`](https://raw.githubusercontent.com/AryanRG/focus-mat/main/focus-mat-20k.json), an earlier and smaller version of the theme: twenty quotes, the older background and none of the later additions.
+`focus-mat.json` needs a T3 Code build from mid November 2026 or later, when the limit on theme css went from 20,000 to 50,000 characters. For older builds there is [`focus-mat-20k.json`](https://raw.githubusercontent.com/AryanRG/focus-mat/main/focus-mat-20k.json), an earlier and smaller version of the theme: twenty quotes, the older background, the cutting mat grid, boxed messages and none of the later additions.
 
 ## Cost
 
@@ -42,7 +43,7 @@ The background was built to be cheap. Each layer is one small picture holding ni
 
 The quotes are one small picture that changes with a short fade every two minutes and rests in between. They are hidden when the system asks for reduced motion.
 
-Measured on test pages in headless Chrome, an idle window with the background moving costs about 25 ms of processor time per second, around 2.5% of one core. The message bubbles and the thread details card do not blur what is behind them, which keeps scrolling cheap.
+Measured on test pages in headless Chrome, an idle window with the background moving costs about 25 ms of processor time per second, around 2.5% of one core. That figure was taken on the version before the cutting mat marks and the message box were removed; the current one draws less and has not been measured again. Messages and the thread details card do not blur what is behind them, which keeps scrolling cheap.
 
 ## Build it yourself
 
@@ -61,7 +62,9 @@ cp src/theme.json focus-mat.json
 - `src/surfaces.css` and `src/surfaces-more.css` hold the rules for menus, popups, tooltips, dialogs, the right panel, the settings window and the pull requests page.
 - `src/squeeze.py` shortens the finished css without changing what it draws.
 
-Some knobs can be set from the environment, for example `FM_INDIGO=0 python3 src/build.py` to leave the cool patches violet, `FM_PURPLE` and `FM_WARM` for the strength of the two colours, `FM_PANEL` for how dark the see-through panels are, `FM_QHOLD` for how many seconds each quote stays, and `FM_QUOTES` for how many quotes to include. The check that every quote fits its slot uses a font file that ships with macOS; elsewhere it falls back to a length limit.
+Some knobs can be set from the environment, for example `FM_INDIGO=0 python3 src/build.py` to leave the cool patches violet, `FM_PURPLE` and `FM_WARM` for the strength of the two colours, `FM_PANEL` for how dark the see-through panels are, `FM_QHOLD` for how many seconds each quote stays, and `FM_QUOTES` for how many quotes to include.
+
+The theme began with a cutting mat drawn over the chat area: small plus marks, faint grid lines and dashed guide lines in one corner. It is off now for a cleaner look. `FM_MARKS=1` brings it back, `FM_MSG=bubble` puts your own messages back in a soft box (`FM_BUBBLE` sets how light it is), and `FM_WORDS=0` removes "Stay Focused." and the quotes. The check that every quote fits its slot uses a font file that ships with macOS; elsewhere it falls back to a length limit.
 
 T3 Code strips anything that loads from outside the theme, so every picture is embedded. The build uses as many quotes as fit the limit set with `FM_LIMIT`.
 

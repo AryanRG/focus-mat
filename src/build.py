@@ -63,6 +63,20 @@ CORNER = b64(f"""<svg {NS} width='2400' height='2400' fill='none' stroke='#c9c0a
 <g stroke-opacity='.26' stroke-dasharray='7 6' stroke-width='1.6'>
 <path d='M0 2315A85 85 0 0 1 85 2400'/><path d='M0 2048A352 352 0 0 1 352 2400'/></g></g>
 </svg>""")
+MARKS = os.environ.get('FM_MARKS', '0') != '0'   # 1 = plus marks, grid lines and corner guide lines on the chat area (FM_MARKS=1 FM_BUBBLE=0 FM_MSG=bubble rebuilds the earlier look)
+WORDS = os.environ.get('FM_WORDS', '1') != '0'   # 0 = no "Stay Focused." and no quotes
+MAT = f',{CORNER} left bottom no-repeat,{PLUS} 0 0' if MARKS else ''
+# The message bubble: FM_BUBBLE is the strength of a soft warm lift over the shared panel fill, with no outline and no sheen.
+# 0 = the older look (same fill as the other panels, thin light outline, sheen at the top).
+BUBBLE = float(os.environ.get('FM_BUBBLE', '0.09'))
+BUBBLE_RULE = (f'border:1px solid transparent;background:var(--fm-g),linear-gradient(rgba(238,232,220,{("%.3f" % BUBBLE).rstrip("0").lstrip("0")}) 0 0),{PANEL}' if BUBBLE else
+               f'border:1px solid rgba(238,232,220,.1);background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%),{PANEL}')
+# Your own plain messages: FM_MSG=line draws no box, only a thin accent line on the outer edge (the message stays on the
+# right, where the app puts its copy and edit buttons). FM_MSG=bubble keeps the box. Cards for messages sent by an
+# automation or another agent have no p-3 class and always keep the box.
+MSG = os.environ.get('FM_MSG', 'line')
+MSG_RULE = ('[data-user-message-bubble].bg-message.p-3{background:none;border:0;border-inline-end:2px solid var(--app-theme-accent);border-radius:0;padding-block:1px 2px;padding-inline:0 14px}'
+            if MSG == 'line' else '[data-user-message-bubble].p-3{padding:9px 17px 12px}')
 SCRIM = 'linear-gradient(rgba(5,5,4,.24),rgba(5,5,4,.24)),linear-gradient(90deg,rgba(5,5,4,.16),rgba(5,5,4,.56) 24%,rgba(5,5,4,.56) 76%,rgba(5,5,4,.16))'
 
 # Frames of the wallpaper's own shader (Universe palette), rendered zoomed out so several patches of each colour fit a window.
@@ -169,17 +183,17 @@ diffs-container{{--code-background:#090908}}
 {KF_A}
 
 [data-slot="sidebar-inset"]:has([data-chat-column]),[data-slot="sidebar-inset"]>div,html[data-theme-id] [data-chat-header],[data-workspace-area="conversation"],[data-timeline-loading]{{background-color:transparent}}
-[data-chat-column]{{background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.03),transparent 140px),{SCRIM},{CORNER} left bottom no-repeat,{PLUS} 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}}
+[data-chat-column]{{background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.03),transparent 140px),{SCRIM}{MAT};box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}}
 html[data-theme-id] [data-chat-header]{{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 30%,rgba(240,150,110,.4) 70%,transparent),linear-gradient(rgba(5,5,4,.42),rgba(5,5,4,.42));background-size:100% 1px,100% 100%;background-position:0 100%,0 0;background-repeat:no-repeat}}
 [data-slot="sidebar-inner"]{{background-image:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%);background-size:auto;box-shadow:inset -1px 0 0 rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.1)}}
-[data-app-sidebar] [data-slot="sidebar-footer"]::before{{content:"Stay Focused.";font:400 14px/1 var(--fm-serif);color:#d9ceb8;opacity:.62;padding:6px 8px 2px}}
+/*words*/[data-app-sidebar] [data-slot="sidebar-footer"]::before{{content:"Stay Focused.";font:400 14px/1 var(--fm-serif);color:#d9ceb8;opacity:.62;padding:6px 8px 2px}}/*end*/
 
 [data-chat-composer-stack] h1{{font-family:var(--fm-serif);letter-spacing:0}}
 [data-timeline-row-kind] div.chat-markdown{{font-size:.90625rem;line-height:1.7}}
 .chat-markdown :is(h1,h2,h3,h4,h5,h6){{font-weight:650;letter-spacing:-.01em}}
 html[data-theme-id] :is(.chat-markdown,.composer-tiptap) .chat-markdown-codeblock{{border-color:var(--fm-line)}}
 span[class*="app-theme-message-action,var(--color-emerald"]{{color:#fda4af}}
-[data-user-message-bubble].bg-message{{border:1px solid rgba(238,232,220,.1);background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%),{PANEL}}}
+[data-user-message-bubble].bg-message{{{BUBBLE_RULE}}}
 [data-thread-details-card]{{background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%),{PANEL}}}
 [data-thread-details-panel=inline]>[data-thread-details-card]{{backdrop-filter:none}}
 [data-slot="composer-shell"]{{anchor-scope:--fm-m;anchor-name:--fm-s;--glass-opacity:{PANEL_PCT}%;--chat-composer-glass-surface:#0a0a0a;--chat-composer-highlight:transparent;--chat-composer-outline:rgba(238,232,220,.1)}}
@@ -202,7 +216,7 @@ file-tree-container{{--trees-icon-indigo:#c9b48f;--trees-icon-purple:#d6a06c}}
 [data-slot="sidebar"][data-mobile="true"]{{background-color:#070706}}
 [data-chat-canvas]{{anchor-scope:--fm-c,--fm-d,--fm-s;anchor-name:--fm-c}}
 aside[data-density=full]{{anchor-name:--fm-d}}
-aside[data-density=full]::before,aside[data-density=full]::after,[data-chat-composer-overlay].inset-0::before,[data-chat-composer-overlay].inset-0::after{{position:fixed;position-visibility:no-overflow;justify-self:center;pointer-events:none}}
+/*words*/aside[data-density=full]::before,aside[data-density=full]::after,[data-chat-composer-overlay].inset-0::before,[data-chat-composer-overlay].inset-0::after{{position:fixed;position-visibility:no-overflow;justify-self:center;pointer-events:none}}
 aside[data-density=full]::before,[data-chat-composer-overlay].inset-0::before{{content:"Stay Focused.";font:400 24px/1 var(--fm-serif);height:1em;color:#e2d7c1;opacity:.85;white-space:nowrap}}
 aside[data-density=full]::after,[data-chat-composer-overlay].inset-0::after{{content:var(--fm-q)/"";width:{Q_W}px;height:{Q_H}px;opacity:.8}}
 aside[data-density=full]::before,aside[data-density=full]::after{{left:anchor(--fm-s right);right:anchor(--fm-c right);align-self:end}}
@@ -211,9 +225,12 @@ aside[data-density=full]::after{{top:calc(anchor(--fm-d bottom) + 66px);bottom:c
 [data-chat-composer-overlay].inset-0::before,[data-chat-composer-overlay].inset-0::after{{left:anchor(--fm-s left);right:anchor(--fm-s right);align-self:center}}
 [data-chat-composer-overlay].inset-0::before{{font-size:clamp(28px,3.4vw,46px);top:calc(anchor(--fm-s bottom) + 34px);bottom:calc(anchor(--fm-c bottom) + {Q_H + 30}px)}}
 [data-chat-composer-overlay].inset-0::after{{top:calc(anchor(--fm-s bottom) + 48px + clamp(28px,3.4vw,46px));bottom:calc(anchor(--fm-c bottom) + 16px)}}
-.z-20.inset-0~[data-thread-details-panel]::before,.z-20.inset-0~[data-thread-details-panel]::after{{display:none}}
-[data-user-message-bubble].p-3{{padding:9px 17px 12px}}
+.z-20.inset-0~[data-thread-details-panel]::before,.z-20.inset-0~[data-thread-details-panel]::after{{display:none}}/*end*/
+{MSG_RULE}
 """
+CSS = re.sub(r'/\*words\*/(.*?)/\*end\*/', (lambda m: m.group(1)) if WORDS else '', CSS, flags=re.S)
+if not WORDS:
+    CSS = CSS.replace(f'--fm-q:{QSVG};', '')
 
 MOCKFIX = '[data-slot="scroll-area"]{max-height:calc(100vh - 134px - 84px - 30px)!important;overflow:hidden!important}'
 
@@ -233,9 +250,10 @@ def main():
     extra += open(os.path.join(OUT, 'sidebar-more.css')).read()  # section headers with a Recents label, thinner sidebar icons, amber Settle (also adapted from T3 Clawd)
     extra += open(os.path.join(OUT, 'pickers-more.css')).read()  # one line project rows, quieter palette footer, soft link underline, favourites star (also adapted from T3 Clawd)
     extra += open(os.path.join(OUT, 'surfaces-more.css')).read().replace('@@PANEL@@', PANEL)   # right panel, settings window and pull requests page in the same look
-    extra += _quotes.KEEPER_CSS                                  # keeps the quote picture's clock running between screens
-    extra += '@media(prefers-reduced-motion:reduce){html[data-theme-id]{--fm-q:none}}'   # no quote rotation when reduced motion is asked for
-    if LIMIT > 20000:                                            # room to spare: hide the new chat words while a notice banner shows
+    if WORDS:
+        extra += _quotes.KEEPER_CSS                              # keeps the quote picture's clock running between screens
+        extra += '@media(prefers-reduced-motion:reduce){html[data-theme-id]{--fm-q:none}}'   # no quote rotation when reduced motion is asked for
+    if WORDS and LIMIT > 20000:                                         # room to spare: hide the new chat words while a notice banner shows
         extra += '[data-chat-composer-overlay]:has([data-composer-banner-stack])::before,[data-chat-composer-overlay]:has([data-composer-banner-stack])::after{display:none}'
     want = int(os.environ.get('FM_QUOTES', '0'))
     for n in ([want] if want else [c for c in Q_COUNTS if c <= len(QUOTES)]):
