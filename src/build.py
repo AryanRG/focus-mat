@@ -77,6 +77,16 @@ BUBBLE_RULE = (f'border:1px solid transparent;background:var(--fm-g),linear-grad
 MSG = os.environ.get('FM_MSG', 'line')
 MSG_RULE = ('[data-user-message-bubble].bg-message.p-3{background:none;border:0;border-inline-end:2px solid var(--app-theme-accent);border-radius:0;padding-block:1px 2px;padding-inline:0 14px}'
             if MSG == 'line' else '[data-user-message-bubble].p-3{padding:9px 17px 12px}')
+# Composer touches (FM_COMPOSER=0 leaves them out): the prompt text in the serif italic, a thin amber outline and caret while
+# you type, and while a reply is running an amber ring in place of the red stop button plus a thin amber line on the top edge.
+_STOP = 'button.rounded-full[class*="bg-destructive/90"]'
+COMPOSER_RULES = '' if os.environ.get('FM_COMPOSER', '1') == '0' else (
+    '[data-slot=composer-shell] .text-placeholder.leading-relaxed{font-family:var(--fm-serif);font-style:italic;font-size:1.1em;line-height:1.477}'
+    '[data-slot=composer-shell]:has(.composer-tiptap:focus){--chat-composer-outline:color-mix(in srgb,var(--app-theme-accent) 55%,transparent)}'
+    '.composer-tiptap{caret-color:var(--app-theme-accent)}'
+    + _STOP + '{background:transparent;color:var(--app-theme-accent);box-shadow:inset 0 0 0 1.5px var(--app-theme-accent)}'
+    + _STOP + ':hover{background:color-mix(in srgb,var(--app-theme-accent) 16%,transparent)}'
+    '[data-slot=composer-shell]:has(' + _STOP + ') [data-chat-composer-surface]{background-image:linear-gradient(90deg,transparent,var(--app-theme-accent) 30%,var(--app-theme-accent) 70%,transparent);background-size:100% 1px;background-repeat:no-repeat}')
 SCRIM = 'linear-gradient(rgba(5,5,4,.24),rgba(5,5,4,.24)),linear-gradient(90deg,rgba(5,5,4,.16),rgba(5,5,4,.56) 24%,rgba(5,5,4,.56) 76%,rgba(5,5,4,.16))'
 
 # Frames of the wallpaper's own shader (Universe palette), rendered zoomed out so several patches of each colour fit a window.
@@ -216,17 +226,18 @@ file-tree-container{{--trees-icon-indigo:#c9b48f;--trees-icon-purple:#d6a06c}}
 [data-slot="sidebar"][data-mobile="true"]{{background-color:#070706}}
 [data-chat-canvas]{{anchor-scope:--fm-c,--fm-d,--fm-s;anchor-name:--fm-c}}
 aside[data-density=full]{{anchor-name:--fm-d}}
-/*words*/aside[data-density=full]::before,aside[data-density=full]::after,[data-chat-composer-overlay].inset-0::before,[data-chat-composer-overlay].inset-0::after{{position:fixed;position-visibility:no-overflow;justify-self:center;pointer-events:none}}
-aside[data-density=full]::before,[data-chat-composer-overlay].inset-0::before{{content:"Stay Focused.";font:400 24px/1 var(--fm-serif);height:1em;color:#e2d7c1;opacity:.85;white-space:nowrap}}
-aside[data-density=full]::after,[data-chat-composer-overlay].inset-0::after{{content:var(--fm-q)/"";width:{Q_W}px;height:{Q_H}px;opacity:.8}}
+/*words*/aside[data-density=full]::before,aside[data-density=full]::after,[data-chat-composer-overlay].inset-0>.chat-composer-lane::before,[data-chat-composer-overlay].inset-0>.chat-composer-lane::after{{position:fixed;position-visibility:no-overflow;justify-self:center;pointer-events:none}}
+aside[data-density=full]::before,[data-chat-composer-overlay].inset-0>.chat-composer-lane::before{{content:"Stay Focused.";font:400 24px/1 var(--fm-serif);height:1em;color:#e2d7c1;opacity:.85;white-space:nowrap}}
+aside[data-density=full]::after,[data-chat-composer-overlay].inset-0>.chat-composer-lane::after{{content:var(--fm-q)/"";width:{Q_W}px;height:{Q_H}px;opacity:.8}}
 aside[data-density=full]::before,aside[data-density=full]::after{{left:anchor(--fm-s right);right:anchor(--fm-c right);align-self:end}}
 aside[data-density=full]::before{{top:calc(anchor(--fm-d bottom) + 28px);bottom:calc(anchor(--fm-c bottom) + {Q_H + 38}px)}}
 aside[data-density=full]::after{{top:calc(anchor(--fm-d bottom) + 66px);bottom:calc(anchor(--fm-c bottom) + 24px)}}
-[data-chat-composer-overlay].inset-0::before,[data-chat-composer-overlay].inset-0::after{{left:anchor(--fm-s left);right:anchor(--fm-s right);align-self:center}}
-[data-chat-composer-overlay].inset-0::before{{font-size:clamp(28px,3.4vw,46px);top:calc(anchor(--fm-s bottom) + 34px);bottom:calc(anchor(--fm-c bottom) + {Q_H + 30}px)}}
-[data-chat-composer-overlay].inset-0::after{{top:calc(anchor(--fm-s bottom) + 48px + clamp(28px,3.4vw,46px));bottom:calc(anchor(--fm-c bottom) + 16px)}}
+[data-chat-composer-overlay].inset-0>.chat-composer-lane::before,[data-chat-composer-overlay].inset-0>.chat-composer-lane::after{{left:anchor(--fm-s left);right:anchor(--fm-s right);align-self:center}}
+[data-chat-composer-overlay].inset-0>.chat-composer-lane::before{{font-size:clamp(28px,3.4vw,46px);top:calc(anchor(--fm-s bottom) + 34px);bottom:calc(anchor(--fm-c bottom) + {Q_H + 30}px)}}
+[data-chat-composer-overlay].inset-0>.chat-composer-lane::after{{top:calc(anchor(--fm-s bottom) + 48px + clamp(28px,3.4vw,46px));bottom:calc(anchor(--fm-c bottom) + 16px)}}
 .z-20.inset-0~[data-thread-details-panel]::before,.z-20.inset-0~[data-thread-details-panel]::after{{display:none}}/*end*/
 {MSG_RULE}
+{COMPOSER_RULES}
 """
 CSS = re.sub(r'/\*words\*/(.*?)/\*end\*/', (lambda m: m.group(1)) if WORDS else '', CSS, flags=re.S)
 if not WORDS:
@@ -254,7 +265,7 @@ def main():
         extra += _quotes.KEEPER_CSS                              # keeps the quote picture's clock running between screens
         extra += '@media(prefers-reduced-motion:reduce){html[data-theme-id]{--fm-q:none}}'   # no quote rotation when reduced motion is asked for
     if WORDS and LIMIT > 20000:                                         # room to spare: hide the new chat words while a notice banner shows
-        extra += '[data-chat-composer-overlay]:has([data-composer-banner-stack])::before,[data-chat-composer-overlay]:has([data-composer-banner-stack])::after{display:none}'
+        extra += '[data-chat-composer-overlay]:has([data-composer-banner-stack])>.chat-composer-lane::before,[data-chat-composer-overlay]:has([data-composer-banner-stack])>.chat-composer-lane::after{display:none}'
     want = int(os.environ.get('FM_QUOTES', '0'))
     for n in ([want] if want else [c for c in Q_COUNTS if c <= len(QUOTES)]):
         pic, h = _quotes.quotes_svg(QUOTES[:n], hold_seconds=Q_HOLD, width=Q_W)

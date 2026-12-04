@@ -6,7 +6,7 @@ A near black theme for T3 Code, with a slow lava lamp background and the words "
 
 ![Focus Mat on a new chat](docs/preview-new-chat.png)
 
-One theme file. No fork and no source changes. It is built on T3 Code's own theme system and uses about 28,000 of its 50,000 characters of style rules.
+One theme file. No fork and no source changes. It is built on T3 Code's own theme system and uses about 29,000 of its 50,000 characters of style rules.
 
 ## What it does
 
@@ -17,6 +17,8 @@ One theme file. No fork and no source changes. It is built on T3 Code's own them
 - "Stay Focused." in a serif face with 36 calm quotes that change every two minutes
 - Menus, popups, tooltips and dialogs in the same see-through look, and the right panel, settings window and pull requests page brought in line
 - Two-line thread rows in the sidebar with a timer in place of the word "Working", New thread on its own row under Search, tidier section headers with a "Recents" label, thinner icons and an amber Settle button
+- The pin on the right of the first line, away from the thread name, and the unsent draft marker as a small badge on the project icon
+- A composer with the prompt hint in the serif face, an amber outline and caret while you type, and an amber ring in place of the red stop button while a reply runs
 - One-column model picker with the effort levels as a single bar and a quieter favourites star
 - One-line project rows and a quieter footer in the command palette
 - Soft underlines on chat links, muted blockquotes and list bullets
@@ -64,13 +66,13 @@ cp src/theme.json focus-mat.json
 
 Some knobs can be set from the environment, for example `FM_INDIGO=0 python3 src/build.py` to leave the cool patches violet, `FM_PURPLE` and `FM_WARM` for the strength of the two colours, `FM_PANEL` for how dark the see-through panels are, `FM_QHOLD` for how many seconds each quote stays, and `FM_QUOTES` for how many quotes to include.
 
-The theme began with a cutting mat drawn over the chat area: small plus marks, faint grid lines and dashed guide lines in one corner. It is off now for a cleaner look. `FM_MARKS=1` brings it back, `FM_MSG=bubble` puts your own messages back in a soft box (`FM_BUBBLE` sets how light it is), and `FM_WORDS=0` removes "Stay Focused." and the quotes. The check that every quote fits its slot uses a font file that ships with macOS; elsewhere it falls back to a length limit.
+The theme began with a cutting mat drawn over the chat area: small plus marks, faint grid lines and dashed guide lines in one corner. It is off now for a cleaner look. `FM_MARKS=1` brings it back, `FM_MSG=bubble` puts your own messages back in a soft box (`FM_BUBBLE` sets how light it is), `FM_COMPOSER=0` leaves the composer as the app draws it, and `FM_WORDS=0` removes "Stay Focused." and the quotes. The check that every quote fits its slot uses a font file that ships with macOS; elsewhere it falls back to a length limit.
 
 T3 Code strips anything that loads from outside the theme, so every picture is embedded. The build uses as many quotes as fit the limit set with `FM_LIMIT`.
 
 ## Notes
 
-- Built on T3 Code Nightly (November 2026) on macOS. The theme styles the app through its internal attributes, so an app update may break a piece. If something looks off, open an issue.
+- Built on T3 Code Nightly on macOS and last checked against the 4 December 2026 build. The theme styles the app through its internal attributes, so an app update may break a piece. If something looks off, open an issue.
 - The previews are rendered from a rebuilt test page with demo data, not from a running app.
 - Unofficial. Not affiliated with or endorsed by T3, Anthropic, Wallpaper Engine or Seyul. Claude is a trademark of Anthropic.
 
