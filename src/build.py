@@ -261,6 +261,8 @@ def main():
     extra += open(os.path.join(OUT, 'sidebar-more.css')).read()  # section headers with a Recents label, thinner sidebar icons, amber Settle (also adapted from T3 Clawd)
     extra += open(os.path.join(OUT, 'pickers-more.css')).read()  # one line project rows, quieter palette footer, soft link underline, favourites star (also adapted from T3 Clawd)
     extra += open(os.path.join(OUT, 'surfaces-more.css')).read().replace('@@PANEL@@', PANEL)   # right panel, settings window and pull requests page in the same look
+    if LIMIT > 20000:
+        extra += open(os.path.join(OUT, 'reasoning-slider.css')).read()
     if WORDS:
         extra += _quotes.KEEPER_CSS                              # keeps the quote picture's clock running between screens
         extra += '@media(prefers-reduced-motion:reduce){html[data-theme-id]{--fm-q:none}}'   # no quote rotation when reduced motion is asked for

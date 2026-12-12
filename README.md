@@ -6,7 +6,7 @@ A near black theme for T3 Code, with a slow lava lamp background and the words "
 
 ![Focus Mat on a new chat](docs/preview-new-chat.png)
 
-One theme file. No fork and no source changes. It is built on T3 Code's own theme system and uses about 29,000 of its 50,000 characters of style rules.
+One theme file. No fork and no source changes. It uses T3 Code's built-in theme system and about 34,000 characters of CSS.
 
 ## What it does
 
@@ -19,13 +19,14 @@ One theme file. No fork and no source changes. It is built on T3 Code's own them
 - Two-line thread rows in the sidebar with a timer in place of the word "Working", New thread on its own row under Search, tidier section headers with a "Recents" label, thinner icons and an amber Settle button
 - The pin on the right of the first line, away from the thread name, and the unsent draft marker as a small badge on the project icon
 - A composer with the prompt hint in the serif face, an amber outline and caret while you type, and an amber ring in place of the red stop button while a reply runs
-- One-column model picker with the effort levels as a single bar and a quieter favourites star
+- A horizontal provider bar with **Add provider** at the right and a quieter favourites star
+- An amber reasoning slider for models with seven levels from Low to Persistent. Click a stop or its label to select it. Persistent shows a glowing ∞ with a brief shine. The slider uses T3’s existing buttons, so it supports clicks and keyboard navigation only. Other models keep their usual effort controls.
 - One-line project rows and a quieter footer in the command palette
 - Soft underlines on chat links, muted blockquotes and list bullets
 
 | Model picker | Menu |
 | --- | --- |
-| ![Model picker](docs/preview-model-picker.png) | ![Menu](docs/preview-menu.png) |
+| ![Model picker with Persistent selected on the amber reasoning slider](docs/preview-model-picker.png) | ![Menu](docs/preview-menu.png) |
 
 ![Command palette](docs/preview-palette.png)
 
@@ -61,6 +62,7 @@ cp src/theme.json focus-mat.json
 - `src/frames/` holds the 17 stills the background moves through.
 - `src/quotes.json` holds the quotes, and `src/quotes.py` turns them into one small animated picture. The build uses as many as fit the limit.
 - `src/clawd-set.css`, `src/sidebar-more.css` and `src/pickers-more.css` hold the sidebar, model picker, command palette and chat text rules (see credits).
+- `src/reasoning-slider.css` styles the seven reasoning buttons and disables the shine when reduced motion is requested.
 - `src/surfaces.css` and `src/surfaces-more.css` hold the rules for menus, popups, tooltips, dialogs, the right panel, the settings window and the pull requests page.
 - `src/squeeze.py` shortens the finished css without changing what it draws.
 
@@ -72,7 +74,7 @@ T3 Code strips anything that loads from outside the theme, so every picture is e
 
 ## Notes
 
-- Built on T3 Code Nightly on macOS and last checked against the 4 December 2026 build. The theme styles the app through its internal attributes, so an app update may break a piece. If something looks off, open an issue.
+- Built on T3 Code Nightly on macOS. The model picker was checked against markup from build `0.1.16-nightly.20261212.6106`. The theme styles the app through its internal attributes, so an app update may break a piece. If something looks off, open an issue.
 - The previews are rendered from a rebuilt test page with demo data, not from a running app.
 - Unofficial. Not affiliated with or endorsed by T3, Anthropic, Wallpaper Engine or Seyul. Claude is a trademark of Anthropic.
 
