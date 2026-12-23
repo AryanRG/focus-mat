@@ -71,22 +71,64 @@ MAT = f',{CORNER} left bottom no-repeat,{PLUS} 0 0' if MARKS else ''
 BUBBLE = float(os.environ.get('FM_BUBBLE', '0.09'))
 BUBBLE_RULE = (f'border:1px solid transparent;background:var(--fm-g),linear-gradient(rgba(238,232,220,{("%.3f" % BUBBLE).rstrip("0").lstrip("0")}) 0 0),{PANEL}' if BUBBLE else
                f'border:1px solid rgba(238,232,220,.1);background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%),{PANEL}')
-# Your own plain messages: FM_MSG=line draws no box, only a thin accent line on the outer edge (the message stays on the
-# right, where the app puts its copy and edit buttons). FM_MSG=bubble keeps the box. Cards for messages sent by an
-# automation or another agent have no p-3 class and always keep the box.
-MSG = os.environ.get('FM_MSG', 'line')
-MSG_RULE = ('[data-user-message-bubble].bg-message.p-3{background:none;border:0;border-inline-end:2px solid var(--app-theme-accent);border-radius:0;padding-block:1px 2px;padding-inline:0 14px}'
-            if MSG == 'line' else '[data-user-message-bubble].p-3{padding:9px 17px 12px}')
-# Composer touches (FM_COMPOSER=0 leaves them out): the prompt text in the serif italic, a thin amber outline and caret while
-# you type, and while a reply is running an amber ring in place of the red stop button plus a thin amber line on the top edge.
-_STOP = 'button.rounded-full[class*="bg-destructive/90"]'
+# Personal messages stay right aligned. The label sits outside the fold mask.
+# FM_MSG=line and FM_MSG=bubble preserve the two earlier layouts.
+MSG = os.environ.get('FM_MSG', 'label')
+MSG_RULE = {
+    'label': """
+[data-user-message-bubble].bg-message.p-3{background:none;border:0;border-radius:0;padding:1px 0 2px}
+[data-message-role=user] :not([data-user-message-attribution]):not(:has(>[data-user-message-attribution]))>[data-user-message-bubble].bg-message.p-3{
+    &::before{content:"You" / "";display:block;margin-bottom:4px;text-align:right;font-size:12px;line-height:18px;font-weight:500;color:#b9ae9c;pointer-events:none;user-select:none}
+}
+""",
+    'line': '[data-user-message-bubble].bg-message.p-3{background:none;border:0;border-inline-end:2px solid var(--app-theme-accent);border-radius:0;padding-block:1px 2px;padding-inline:0 14px}',
+    'bubble': '[data-user-message-bubble].p-3{padding:9px 17px 12px}'
+}[MSG]
+# Existing inline documents paint their own near-black background. Blend just
+# the inline frame, keeping viewer controls and full-screen documents intact.
+# T3 reuses absolute slots, so DOM neighbours need not touch. Use alternating
+# anchors within the list to check the previous slot's bottom against the new
+# reply's top. A gap or missing anchor collapses the line to zero height.
+# Anchor the decoration to the list, preserving the native footer and its controls.
+TURN_RULES = """
+html.dark [data-timeline-row-kind=html-render] .html-preview-lane iframe:not(:fullscreen){mix-blend-mode:lighten}
+@supports (top:clamp(0px,abs(anchor(--a top,0px)),1px)) and (anchor-scope:all){
+.messages-timeline-scroll div:has(>div>.messages-timeline-row-frame>[data-timeline-root]){
+  contain:layout;
+  anchor-scope:--turn-a,--turn-b;
+  &>div:has(>.messages-timeline-row-frame>[data-timeline-root]>[data-message-role=assistant]){
+    &:nth-child(odd){anchor-name:--turn-a;--turn-here:--turn-a;--turn-prior:--turn-b}
+    &:nth-child(even){anchor-name:--turn-b;--turn-here:--turn-b;--turn-prior:--turn-a}
+  }
+  &>div:has(>.messages-timeline-row-frame>[data-timeline-root]>[data-message-role=assistant] [data-thread-find-text]+.flex.tabular-nums>p.tabular-nums)+div:has(>.messages-timeline-row-frame>[data-timeline-root]>[data-message-role=assistant]){
+    contain:style!important;
+    &::after{
+      content:"";pointer-events:none;position:fixed;
+      inset-inline:0;margin-inline:auto;max-width:var(--chat-content-max-width);
+      top:calc(anchor(var(--turn-here) top,0px) + clamp(0px,abs(anchor(var(--turn-here) top,0px) - anchor(var(--turn-prior) bottom,-20px)) - 1px,1px));
+      bottom:calc(anchor(var(--turn-here) top,100%) - 1px);
+      transform:translateY(-10px);background:#dfd5c024
+    }
+  }
+}
+}
+"""
+# Graphite composer. The Stop button carries the running indicator.
+_STOP = '[data-slot=composer-shell] button.rounded-full[class*="bg-destructive/90"]'
 COMPOSER_RULES = '' if os.environ.get('FM_COMPOSER', '1') == '0' else (
-    '[data-slot=composer-shell] .text-placeholder.leading-relaxed{font-family:var(--fm-serif);font-style:italic;font-size:1.1em;line-height:1.477}'
-    '[data-slot=composer-shell]:has(.composer-tiptap:focus){--chat-composer-outline:color-mix(in srgb,var(--app-theme-accent) 55%,transparent)}'
+    # T3 gives the default hint and suggestions the same overlay. Only hide the
+    # default. Leave the editor's accessible label and layout intact.
+    '[data-slot=composer-shell]:has([data-testid=composer-editor][aria-placeholder^="Ask anything"])'
+    ' :is(.text-placeholder.leading-relaxed,[data-chat-composer-transition-prompt].text-placeholder):not(:has(*)){opacity:0}'
+    '[data-slot=composer-shell]:has(.composer-tiptap:focus){--chat-composer-outline:#57534c}'
     '.composer-tiptap{caret-color:var(--app-theme-accent)}'
-    + _STOP + '{background:transparent;color:var(--app-theme-accent);box-shadow:inset 0 0 0 1.5px var(--app-theme-accent)}'
-    + _STOP + ':hover{background:color-mix(in srgb,var(--app-theme-accent) 16%,transparent)}'
-    '[data-slot=composer-shell]:has(' + _STOP + ') [data-chat-composer-surface]{background-image:linear-gradient(90deg,transparent,var(--app-theme-accent) 30%,var(--app-theme-accent) 70%,transparent);background-size:100% 1px;background-repeat:no-repeat}')
+    + _STOP + '{position:relative;background:#34322f;color:#e1d6bf;box-shadow:none;'
+    '&:enabled:hover{background:#514c45;color:#fff6e4}'
+    '&:focus-visible{outline:2px solid #e0d7c6;outline-offset:3px}'
+    '&:enabled::after{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;'
+    'border:1px solid #e1d6bf;opacity:.42;animation:fm-breathe 2.6s ease-in-out infinite}}'
+    '@keyframes fm-breathe{0%,100%{opacity:.18}50%{opacity:.64}}'
+    '@media(prefers-reduced-motion:reduce){' + _STOP + ':enabled::after{animation:none}}')
 SCRIM = 'linear-gradient(rgba(5,5,4,.24),rgba(5,5,4,.24)),linear-gradient(90deg,rgba(5,5,4,.16),rgba(5,5,4,.56) 24%,rgba(5,5,4,.56) 76%,rgba(5,5,4,.16))'
 
 # Frames of the wallpaper's own shader (Universe palette), rendered zoomed out so several patches of each colour fit a window.
@@ -167,7 +209,7 @@ Q_W = 260
 Q_H = _quotes.slot_height()
 QSVG = '@@QUOTES@@'                                # filled in by main()
 LIMIT = int(os.environ.get('FM_LIMIT', '50000'))   # T3 Code's limit on theme css (50000 from the mid November 2026 builds)
-Q_COUNTS = [36, 32, 30, 27, 25, 24, 20, 18, 16, 15, 12, 10, 9, 8, 6, 5, 4, 3]   # counts the picture can cycle cheaply
+Q_COUNTS = [72, 64, 60, 54, 48, 45, 40, 36, 32, 30, 27, 25, 24, 20, 18, 16, 15, 12, 10, 9, 8, 6, 5, 4, 3]   # counts the picture can cycle cheaply
 
 CSS = f"""
 html[data-theme-id]{{--fm-serif:Constantia,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--fm-line:rgba(255,255,255,.1);--fm-q:{QSVG};--fm-g:{GRAIN}}}
@@ -237,6 +279,7 @@ aside[data-density=full]::after{{top:calc(anchor(--fm-d bottom) + 66px);bottom:c
 [data-chat-composer-overlay].inset-0>.chat-composer-lane::after{{top:calc(anchor(--fm-s bottom) + 48px + clamp(28px,3.4vw,46px));bottom:calc(anchor(--fm-c bottom) + 16px)}}
 .z-20.inset-0~[data-thread-details-panel]::before,.z-20.inset-0~[data-thread-details-panel]::after{{display:none}}/*end*/
 {MSG_RULE}
+{TURN_RULES}
 {COMPOSER_RULES}
 """
 CSS = re.sub(r'/\*words\*/(.*?)/\*end\*/', (lambda m: m.group(1)) if WORDS else '', CSS, flags=re.S)
