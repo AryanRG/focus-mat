@@ -276,8 +276,8 @@ CSS = f"""
 html[data-theme-id]{{--fm-serif:Constantia,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--fm-line:rgba(255,255,255,.1);--fm-q:{QSVG};--fm-g:{GRAIN}}}
 html.dark[data-theme-id]{{--guest:#a8856c;--guest-foreground:#dab99e;--color-violet-300:#e2d7c1;--color-indigo-300:#d1aa8b;--color-fuchsia-300:#e2d7c1;--app-scrollbar-thumb:#ffffff24;--app-scrollbar-thumb-hover:#ffffff47}}
 diffs-container{{--code-background:#090908}}
-::selection{{background:rgba(185,144,113,.40)}}
-:is(.chat-markdown,.composer-tiptap) ::selection{{color:#f6eedd}}
+::selection{{background:#ce78448a}}
+:is(.chat-markdown,.composer-tiptap) ::selection{{color:#fff4e6}}
 ::highlight(t3-assistant-citation-comment){{background-color:rgba(185,144,113,.40)}}
 ::highlight(t3-assistant-citation){{background-color:color-mix(in oklab,#b99071 calc(var(--assistant-citation-highlight-opacity)*100%),transparent)}}
 
