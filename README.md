@@ -6,7 +6,7 @@ A near black theme for T3 Code, with a slow lava lamp background and the words "
 
 ![Focus Mat on a new chat](docs/preview-new-chat.png)
 
-One theme file. No fork and no source changes. It uses T3 Code's built-in theme system and about 35,000 characters of CSS.
+One theme file. No fork and no source changes. It uses T3 Code's built-in theme system and about 39,000 characters of CSS.
 
 ## What it does
 
@@ -15,21 +15,22 @@ One theme file. No fork and no source changes. It uses T3 Code's built-in theme 
 - Your messages on the right, with a small “You” label above the text and no bubble
 - A thin divider between consecutive assistant replies. If T3 reorders rows while scrolling, the theme may skip a divider.
 - Inline HTML previews blend into the dark wallpaper. This can tint the darkest parts of charts and images.
-- Warm dim cream text and an amber accent in place of bright white and violet
+- Cream text, muted dividers and warm sand accents on active controls
 - "Stay Focused." in a serif face with 36 calm quotes that change every two minutes
 - Menus, popups, tooltips and dialogs in the same see-through look, and the right panel, settings window and pull requests page brought in line
-- Two-line thread rows in the sidebar with a timer in place of the word "Working", New thread on its own row under Search, tidier section headers with a "Recents" label, thinner icons and an amber Settle button
+- Two-line thread rows in the sidebar with a timer in place of the word "Working", New thread on its own row under Search, tidier section headers with a "Recents" label, thinner icons and a sand-coloured Settle button
 - The pin on the right of the first line, away from the thread name, and the unsent draft marker as a small badge on the project icon
-- A graphite composer with an amber caret. The default English “Ask anything” hint stays hidden. Suggested prompts use the regular typing font.
-- A soft cream ring pulses around the stop button while a reply runs. The ring stays still with reduced motion enabled.
+- A graphite composer with a faint centre highlight when idle. While you type, warm sand lights the top-left and bottom-right corners. The default English “Ask anything” hint stays hidden. Suggested prompts use the regular typing font.
+- While a reply runs, light moves along the top edge of the composer and the Stop button has a steady outline. The light stays still with reduced motion enabled.
+- T3’s live “Working for” timer sits above the composer without a divider. Scroll back to see it in the conversation instead. Completed “Worked for” and “Continued for” rows keep their original position and divider.
 - A horizontal provider bar with **Add provider** at the right and a quieter favourites star
-- An amber reasoning slider for models with seven levels from Low to Persistent. Click a stop or its label to select it. Persistent shows a glowing ∞ with a brief shine. The slider uses T3’s existing buttons, so it supports clicks and keyboard navigation only. Other models keep their usual effort controls.
+- A warm sand reasoning slider for models with seven levels from Low to Persistent. Click a stop or its label to select it. Persistent shows ∞ with a brief shine. The slider uses T3’s existing buttons, so it supports clicks and keyboard navigation only. Other models keep their usual effort controls.
 - One-line project rows and a quieter footer in the command palette
 - Soft underlines on chat links, muted blockquotes and list bullets
 
 | Model picker | Menu |
 | --- | --- |
-| ![Model picker with Persistent selected on the amber reasoning slider](docs/preview-model-picker.png) | ![Menu](docs/preview-menu.png) |
+| ![Model picker with Persistent selected](docs/preview-model-picker.png) | ![Menu](docs/preview-menu.png) |
 
 ![Command palette](docs/preview-palette.png)
 
@@ -71,14 +72,14 @@ cp src/theme.json focus-mat.json
 
 Some knobs can be set from the environment, for example `FM_INDIGO=0 python3 src/build.py` to leave the cool patches violet, `FM_PURPLE` and `FM_WARM` for the strength of the two colours, `FM_PANEL` for how dark the see-through panels are, `FM_QHOLD` for how many seconds each quote stays, and `FM_QUOTES` for how many quotes to include.
 
-The theme began with a cutting mat drawn over the chat area: small plus marks, faint grid lines and dashed guide lines in one corner. It is off now for a cleaner look. `FM_MARKS=1` brings it back, `FM_MSG=line` brings back the amber line beside your messages, `FM_MSG=bubble` puts them in a soft box (`FM_BUBBLE` sets how light it is), `FM_COMPOSER=0` leaves the composer as the app draws it, and `FM_WORDS=0` removes "Stay Focused." and the quotes. The check that every quote fits its slot uses a font file that ships with macOS; elsewhere it falls back to a length limit.
+The theme began with a cutting mat drawn over the chat area: small plus marks, faint grid lines and dashed guide lines in one corner. It is off now for a cleaner look. `FM_MARKS=1` brings it back, `FM_MSG=line` brings back the accent line beside your messages, `FM_MSG=bubble` puts them in a soft box (`FM_BUBBLE` sets how light it is), `FM_COMPOSER=0` leaves the composer as the app draws it, and `FM_WORDS=0` removes "Stay Focused." and the quotes. The check that every quote fits its slot uses a font file that ships with macOS; elsewhere it falls back to a length limit.
 
 T3 Code strips anything that loads from outside the theme, so every picture is embedded. The build uses as many quotes as fit the limit set with `FM_LIMIT`.
 
 ## Notes
 
-- Built on T3 Code Nightly on macOS. The chat and composer were checked against reconstructed markup from `0.1.18-nightly.20261222.6614`. The model picker was checked against markup from build `0.1.16-nightly.20261212.6106`. The theme styles the app through its internal attributes, so an app update may break a piece. If something looks off, open an issue.
-- The previews are rendered from a rebuilt test page with demo data, not from a running app.
+- Built on T3 Code Nightly on macOS. The composer and timer were checked against reconstructed markup from `0.1.19-nightly.20261229.6965`. The timer depends on T3 keeping the live activity row loaded. The theme styles the app through its internal attributes, so an app update may break a piece. If something looks off, open an issue.
+- The screenshots use demo data and show an earlier accent colour.
 - Unofficial. Not affiliated with or endorsed by T3, Anthropic, Wallpaper Engine or Seyul. Claude is a trademark of Anthropic.
 
 ## Credits

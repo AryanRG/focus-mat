@@ -20,24 +20,24 @@ COLORS = {
     "toolbarControl": "#ffffff0f", "toolbarControlForeground": "#d9ceb8", "toolbarControlHover": "#ffffff1f",
     "surface": "#151514", "surfaceRaised": "#201f1e", "surfaceOverlay": "#1a1a19",
     "text": "#d9ceb8", "textMuted": "#a39a89", "border": "#3c3b39", "input": "#4b4a47",
-    "focus": "#d6a06c", "accent": "#d6a06c", "accentForeground": "#17100a",
+    "focus": "#d1aa8b", "accent": "#d1aa8b", "accentForeground": "#17100a",
     "secondary": "#272625", "secondaryForeground": "#d9ceb8",
     "muted": "#1a1a19", "mutedForeground": "#a39a89", "placeholder": "#a39a89",
     "secondaryLabel": "#b5ab98", "iconMuted": "#958c7d",
     "error": "#fb5a63", "errorForeground": "#ff8a90", "errorSurface": "#2a1016",
     "warning": "#fea31a", "warningForeground": "#ffc266", "warningSurface": "#2a1d0a",
-    "update": "#d6a06c", "updateForeground": "#f0dcc0", "updateSurface": "#2a231b",
+    "update": "#d1aa8b", "updateForeground": "#e7d1bb", "updateSurface": "#2a241f",
     "accentSurface": "#2a2928", "accentSurfaceForeground": "#ddd2bc",
     "messageSurface": "#0a0a0a29", "messageForeground": "#dfd4be",
     "messageAction": "#cfc4ae", "messageActionForeground": "#141413", "messageActionHover": "#e2d7c1",
     "codeBackground": "#0b0b0ad9", "codeForeground": "#d0c5b0",
-    "searchMatchBackground": "#8a5a32", "searchMatchForeground": "#f6eedd",
-    "searchMatchActiveBackground": "#dba565", "searchMatchActiveForeground": "#17100a",
+    "searchMatchBackground": "#72503a", "searchMatchForeground": "#f6eedd",
+    "searchMatchActiveBackground": "#d1aa8b", "searchMatchActiveForeground": "#17100a",
     "sidebar": "#0a0a0a" + PANEL_HEX, "sidebarForeground": "#d3c8b2", "sidebarMutedForeground": "#aaa08e",
     "sidebarControlSurface": "#ffffff0d", "sidebarRowHover": "#ffffff0d",
     "sidebarRowActive": "#ffffff17", "sidebarRowSelected": "#ffffff10", "sidebarBorder": "#3c3b39",
-    "terminalBackground": "#090909", "terminalForeground": "#d0c5b0", "terminalCursor": "#e0c9a0",
-    "terminalSelection": "#573c27", "terminalScrollbar": "#3c3b39", "terminalScrollbarHover": "#5d5b58",
+    "terminalBackground": "#090909", "terminalForeground": "#d0c5b0", "terminalCursor": "#ddc0a6",
+    "terminalSelection": "#503e31", "terminalScrollbar": "#3c3b39", "terminalScrollbarHover": "#5d5b58",
 }
 
 # ---------------------------------------------------------------- svg helpers
@@ -78,7 +78,8 @@ MSG_RULE = {
     'label': """
 [data-user-message-bubble].bg-message.p-3{background:none;border:0;border-radius:0;padding:1px 0 2px}
 [data-message-role=user] :not([data-user-message-attribution]):not(:has(>[data-user-message-attribution]))>[data-user-message-bubble].bg-message.p-3{
-    &::before{content:"You" / "";display:block;margin-bottom:4px;text-align:right;font-size:12px;line-height:18px;font-weight:500;color:#b9ae9c;pointer-events:none;user-select:none}
+    &::before{content:"You" / "";display:block;margin-bottom:4px;text-align:right;font-size:12px;line-height:18px;
+      font-weight:500;color:var(--app-theme-secondary-label,#b5ab98);pointer-events:none;user-select:none}
 }
 """,
     'line': '[data-user-message-bubble].bg-message.p-3{background:none;border:0;border-inline-end:2px solid var(--app-theme-accent);border-radius:0;padding-block:1px 2px;padding-inline:0 14px}',
@@ -107,28 +108,88 @@ html.dark [data-timeline-row-kind=html-render] .html-preview-lane iframe:not(:fu
       inset-inline:0;margin-inline:auto;max-width:var(--chat-content-max-width);
       top:calc(anchor(var(--turn-here) top,0px) + clamp(0px,abs(anchor(var(--turn-here) top,0px) - anchor(var(--turn-prior) bottom,-20px)) - 1px,1px));
       bottom:calc(anchor(var(--turn-here) top,100%) - 1px);
-      transform:translateY(-10px);background:#dfd5c024
+      transform:translateY(-10px);background:linear-gradient(90deg,transparent,#dfd5c02b 18% 82%,transparent)
     }
   }
 }
 }
 """
-# Graphite composer. The Stop button carries the running indicator.
-_STOP = '[data-slot=composer-shell] button.rounded-full[class*="bg-destructive/90"]'
-COMPOSER_RULES = '' if os.environ.get('FM_COMPOSER', '1') == '0' else (
-    # T3 gives the default hint and suggestions the same overlay. Only hide the
-    # default. Leave the editor's accessible label and layout intact.
-    '[data-slot=composer-shell]:has([data-testid=composer-editor][aria-placeholder^="Ask anything"])'
-    ' :is(.text-placeholder.leading-relaxed,[data-chat-composer-transition-prompt].text-placeholder):not(:has(*)){opacity:0}'
-    '[data-slot=composer-shell]:has(.composer-tiptap:focus){--chat-composer-outline:#57534c}'
-    '.composer-tiptap{caret-color:var(--app-theme-accent)}'
-    + _STOP + '{position:relative;background:#34322f;color:#e1d6bf;box-shadow:none;'
-    '&:enabled:hover{background:#514c45;color:#fff6e4}'
-    '&:focus-visible{outline:2px solid #e0d7c6;outline-offset:3px}'
-    '&:enabled::after{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;'
-    'border:1px solid #e1d6bf;opacity:.42;animation:fm-breathe 2.6s ease-in-out infinite}}'
-    '@keyframes fm-breathe{0%,100%{opacity:.18}50%{opacity:.64}}'
-    '@media(prefers-reduced-motion:reduce){' + _STOP + ':enabled::after{animation:none}}')
+# Use the main frame's free ::before. T3 owns ::after for attached banners.
+# One thin stroke and a wider translucent falloff share the same center.
+COMPOSER_RULES = '' if os.environ.get('FM_COMPOSER', '1') == '0' else """
+[data-slot=composer-shell]{
+  &:has([data-testid=composer-editor][aria-placeholder^="Ask anything"]) :is(.text-placeholder.leading-relaxed,[data-chat-composer-transition-prompt].text-placeholder):not(:has(*)){opacity:0}
+  &:has(.composer-tiptap:focus){--chat-composer-outline:#57534c}
+  & .composer-tiptap{caret-color:#d1aa8b}
+  & [data-chat-composer-main-surface]::before{
+    content:"";position:absolute;pointer-events:none;inset:-15px 0 auto;height:31px;opacity:.78;
+    mask-image:linear-gradient(90deg,transparent 16px,black 13%,black 87%,transparent calc(100% - 16px));
+    background-image:radial-gradient(ellipse 40% 1px at 46% 50%,#e4c9b2,#d1aa8bc7 27%,#b9907160 60%,transparent),
+                     radial-gradient(ellipse 40% 15px at 46% 50%,#d1aa8b26,#b9907112 45%,transparent);
+    background-size:100% 1px,100% 31px;background-position:50% 50%;background-repeat:no-repeat
+  }
+  & button.rounded-full[class*="bg-destructive/90"]{
+    position:relative;background:#34322f;color:#e3c7ad;box-shadow:none;
+    &:enabled:hover{background:#514c45;color:#fff6e4}
+    &:focus-visible{outline:2px solid #e0d7c6;outline-offset:3px}
+    &:enabled::after{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+      border:1px solid #d1aa8b70}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-slot=composer-shell]:has(button.rounded-full[class*="bg-destructive/90"]:enabled) [data-chat-composer-main-surface]::before{
+    background-size:150% 1px,150% 31px;
+    animation:fm-rim-drift 5.4s ease-in-out infinite alternate,fm-light 3.4s ease-in-out infinite
+  }
+
+}
+@keyframes fm-rim-drift{from{background-position:18% 50%}to{background-position:75% 50%}}
+@keyframes fm-light{0%,100%{opacity:.507}50%{opacity:.78}}
+"""
+COMPOSER_STATES = """/* Reserve the wide animated beam for active turns. An empty editor often
+   receives automatic focus. Detect a draft from the editor content. */
+[data-slot=composer-shell]:not(:has(button.rounded-full[class*="bg-destructive/90"])){
+  & [data-chat-composer-main-surface]::before{
+    opacity:.32;
+    background-image:radial-gradient(ellipse 12% 1px at 50% 50%,#c4b7a6,transparent),
+                     radial-gradient(ellipse 13% 7px at 50% 50%,#c4b7a61f,transparent)
+  }
+  &:has(.composer-tiptap:focus > :not(:empty)):not(:has(.composer-tiptap:focus > p:only-child > br:only-child)){
+    --chat-composer-outline:#eee8dc20;
+    & [data-chat-composer-main-surface]::before{
+      inset:0;height:auto;border-radius:inherit;opacity:.78;
+      background:none;
+      box-shadow:inset 0 0 0 1px #e3c7ad,inset 0 0 15px 3px #d1aa8b48,0 0 14px 2px #d1aa8b4d;
+      mask-image:radial-gradient(ellipse 36% 68% at 22px 22px,black,#000c 30%,transparent),
+                 radial-gradient(ellipse 36% 68% at calc(100% - 22px) calc(100% - 22px),black,#000c 26%,transparent);
+      mask-size:calc(100% + 44px) calc(100% + 44px);mask-position:center;mask-repeat:no-repeat;mask-clip:no-clip
+    }
+  }
+}
+/* Only the working row is unique. Keep each completed fold in history.
+   Reserve real height in the measured composer lane, outside its controls.
+   Restore normal flow when the user scrolls back. */
+@supports (bottom:anchor(--clock-dock top)) and (anchor-scope:all){
+  [data-chat-canvas]:has([data-chat-composer-overlay]:not(.inset-0) [data-slot=composer-shell] button.rounded-full[class*="bg-destructive/90"]:enabled):has([data-timeline-row-kind=working]>.border-b){
+    & [data-chat-composer-stack]{anchor-name:--clock-dock}
+    & [data-chat-composer-overlay] > .chat-composer-lane{padding-top:calc(2.5rem + 12px)}
+    &:not(:has([data-scroll-to-end])) .messages-timeline-scroll div:has(>div>.messages-timeline-row-frame>[data-timeline-root]>[data-timeline-row-kind=working]){
+      contain:none;
+      &>div:has(>.messages-timeline-row-frame>[data-timeline-root]>[data-message-role=assistant])::after{
+        position-anchor:var(--turn-here);left:anchor(left);right:anchor(right)
+      }
+      &>div:has(>.messages-timeline-row-frame>[data-timeline-root]>[data-timeline-row-kind=working]){contain:style!important;z-index:5}
+    }
+    &:not(:has([data-scroll-to-end])) [data-timeline-row-kind=working]>.border-b{
+      position:fixed;position-anchor:--clock-dock;
+      bottom:calc(anchor(top) + 12px);left:anchor(left);z-index:12;
+      border-bottom-color:transparent;
+      width:anchor-size(width);box-sizing:border-box;pointer-events:none;
+      & button{pointer-events:auto}
+      & button[aria-expanded] > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    }
+  }
+}"""
 SCRIM = 'linear-gradient(rgba(5,5,4,.24),rgba(5,5,4,.24)),linear-gradient(90deg,rgba(5,5,4,.16),rgba(5,5,4,.56) 24%,rgba(5,5,4,.56) 76%,rgba(5,5,4,.16))'
 
 # Frames of the wallpaper's own shader (Universe palette), rendered zoomed out so several patches of each colour fit a window.
@@ -213,12 +274,12 @@ Q_COUNTS = [72, 64, 60, 54, 48, 45, 40, 36, 32, 30, 27, 25, 24, 20, 18, 16, 15, 
 
 CSS = f"""
 html[data-theme-id]{{--fm-serif:Constantia,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--fm-line:rgba(255,255,255,.1);--fm-q:{QSVG};--fm-g:{GRAIN}}}
-html.dark[data-theme-id]{{--guest:#b5895f;--guest-foreground:#dcb98f;--color-violet-300:#e2d7c1;--color-indigo-300:#d6a06c;--color-fuchsia-300:#e2d7c1;--app-scrollbar-thumb:#ffffff24;--app-scrollbar-thumb-hover:#ffffff47}}
+html.dark[data-theme-id]{{--guest:#a8856c;--guest-foreground:#dab99e;--color-violet-300:#e2d7c1;--color-indigo-300:#d1aa8b;--color-fuchsia-300:#e2d7c1;--app-scrollbar-thumb:#ffffff24;--app-scrollbar-thumb-hover:#ffffff47}}
 diffs-container{{--code-background:#090908}}
-::selection{{background:rgba(196,132,78,.42)}}
+::selection{{background:rgba(185,144,113,.40)}}
 :is(.chat-markdown,.composer-tiptap) ::selection{{color:#f6eedd}}
-::highlight(t3-assistant-citation-comment){{background-color:rgba(196,132,78,.42)}}
-::highlight(t3-assistant-citation){{background-color:color-mix(in oklab,#c4844e calc(var(--assistant-citation-highlight-opacity)*100%),transparent)}}
+::highlight(t3-assistant-citation-comment){{background-color:rgba(185,144,113,.40)}}
+::highlight(t3-assistant-citation){{background-color:color-mix(in oklab,#b99071 calc(var(--assistant-citation-highlight-opacity)*100%),transparent)}}
 
 [data-slot="sidebar-wrapper"]{{position:relative;isolation:isolate;overflow:clip}}
 [data-slot="sidebar-wrapper"]::before,[data-slot="sidebar-wrapper"]::after{{content:"";position:absolute;left:-9%;right:-9%;top:-9%;height:{_pct(118*CELLS)};z-index:-1;pointer-events:none;background:0 0/100% 100% no-repeat;transform-origin:50% {ORIGIN};scale:1.14}}
@@ -236,7 +297,7 @@ diffs-container{{--code-background:#090908}}
 
 [data-slot="sidebar-inset"]:has([data-chat-column]),[data-slot="sidebar-inset"]>div,html[data-theme-id] [data-chat-header],[data-workspace-area="conversation"],[data-timeline-loading]{{background-color:transparent}}
 [data-chat-column]{{background:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.03),transparent 140px),{SCRIM}{MAT};box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}}
-html[data-theme-id] [data-chat-header]{{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 30%,rgba(240,150,110,.4) 70%,transparent),linear-gradient(rgba(5,5,4,.42),rgba(5,5,4,.42));background-size:100% 1px,100% 100%;background-position:0 100%,0 0;background-repeat:no-repeat}}
+html[data-theme-id] [data-chat-header]{{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 30%,rgba(209,170,139,.23) 70%,transparent),linear-gradient(rgba(5,5,4,.42),rgba(5,5,4,.42));background-size:100% 1px,100% 100%;background-position:0 100%,0 0;background-repeat:no-repeat}}
 [data-slot="sidebar-inner"]{{background-image:var(--fm-g),linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%);background-size:auto;box-shadow:inset -1px 0 0 rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.1)}}
 /*words*/[data-app-sidebar] [data-slot="sidebar-footer"]::before{{content:"Stay Focused.";font:400 14px/1 var(--fm-serif);color:#d9ceb8;opacity:.62;padding:6px 8px 2px}}/*end*/
 
@@ -260,13 +321,13 @@ span[class*="app-theme-message-action,var(--color-emerald"]{{color:#fda4af}}
 [data-markdown-alert=important]{{border-color:rgba(207,196,174,.7)}}
 [data-markdown-alert=important]>[data-markdown-alert-label]{{color:#e2d7c1}}
 pre :is([style*="9d6afb" i],[style*="157, 106, 251"]){{color:#e6d5b0!important}}
-pre :is([style*="d568ea" i],[style*="213, 104, 234"]){{color:#d6a06c!important}}
+pre :is([style*="d568ea" i],[style*="213, 104, 234"]){{color:#d1aa8b!important}}
 [data-pierre-icon]:is([data-icon-token=css],[data-icon-token=bootstrap],[data-icon-token=eslint],[data-icon-token=terraform],[data-icon-token=wasm]){{color:#c9b48f!important}}
-[data-pierre-icon]:is([data-icon-token=astro],[data-icon-token=database],[data-icon-token=vite]){{color:#d6a06c!important}}
-file-tree-container{{--trees-icon-indigo:#c9b48f;--trees-icon-purple:#d6a06c}}
+[data-pierre-icon]:is([data-icon-token=astro],[data-icon-token=database],[data-icon-token=vite]){{color:#d1aa8b!important}}
+file-tree-container{{--trees-icon-indigo:#c9b48f;--trees-icon-purple:#d1aa8b}}
 [role=switch][data-unchecked]{{background-color:#6a6864}}
 [data-slot="sidebar"][data-mobile="true"]{{background-color:#070706}}
-[data-chat-canvas]{{anchor-scope:--fm-c,--fm-d,--fm-s;anchor-name:--fm-c}}
+[data-chat-canvas]{{anchor-scope:--fm-c,--fm-d,--fm-s,--clock-dock;anchor-name:--fm-c}}
 aside[data-density=full]{{anchor-name:--fm-d}}
 /*words*/aside[data-density=full]::before,aside[data-density=full]::after,[data-chat-composer-overlay].inset-0>.chat-composer-lane::before,[data-chat-composer-overlay].inset-0>.chat-composer-lane::after{{position:fixed;position-visibility:no-overflow;justify-self:center;pointer-events:none}}
 aside[data-density=full]::before,[data-chat-composer-overlay].inset-0>.chat-composer-lane::before{{content:"Stay Focused.";font:400 24px/1 var(--fm-serif);height:1em;color:#e2d7c1;opacity:.85;white-space:nowrap}}
@@ -316,6 +377,10 @@ def main():
         pic, h = _quotes.quotes_svg(QUOTES[:n], hold_seconds=Q_HOLD, width=Q_W)
         assert h == Q_H
         css = squeeze(minify(CSS).replace('@@QUOTES@@', pic) + extra)
+        # Keep the desktop timer and three draft states together. The legacy
+        # 20k export keeps its existing controls.
+        if LIMIT > 20000 and COMPOSER_RULES:
+            css += COMPOSER_STATES
         if len(css) <= LIMIT:
             break
     print('quotes used', n, 'of', len(QUOTES))
